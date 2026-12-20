@@ -27,20 +27,29 @@ const nextConfig: NextConfig = {
     turbopackFileSystemCacheForBuild: true,
   },
   images: {
-    remotePatterns: [
-      {
-        hostname: "*",
-      },
-    ],
+    unoptimized: true,
   },
   reactCompiler: true,
   async redirects() {
     return [
-      {
-        source: "/instagram-comment-to-dm-templates",
-        destination: "/instagram-comment-to-dm-examples",
-        permanent: true,
-      },
+      { source: "/", destination: "/dashboard", permanent: false },
+      { source: "/linkdm-alternative", destination: "https://wusulhub.online/", permanent: false },
+      { source: "/instagram-dm-automation-agencies", destination: "https://wusulhub.online/", permanent: false },
+      { source: "/instagram-comment-to-dm-examples", destination: "https://wusulhub.online/", permanent: false },
+      { source: "/manychat-alternative", destination: "https://wusulhub.online/", permanent: false },
+      { source: "/comment-link-automation", destination: "https://wusulhub.online/", permanent: false },
+      { source: "/docs", destination: "https://wusulhub.online/", permanent: false },
+      { source: "/chatfuel-alternative", destination: "https://wusulhub.online/", permanent: false },
+      { source: "/auto-reply-instagram-comments", destination: "https://wusulhub.online/", permanent: false },
+      { source: "/instagram-auto-dm", destination: "https://wusulhub.online/", permanent: false },
+      { source: "/instagram-keyword-automation", destination: "https://wusulhub.online/", permanent: false },
+      { source: "/instagram-lead-magnet-automation", destination: "https://wusulhub.online/", permanent: false },
+      { source: "/instagram-comment-to-dm-templates", destination: "https://wusulhub.online/", permanent: false },
+      { source: "/privacy", destination: "https://wusulhub.online/privacy.html", permanent: false },
+      { source: "/terms", destination: "https://wusulhub.online/terms.html", permanent: false },
+      { source: "/data-deletion", destination: "https://wusulhub.online/data-deletion.html", permanent: false },
+      { source: "/legal/privacy", destination: "https://wusulhub.online/privacy.html", permanent: false },
+      { source: "/legal/terms", destination: "https://wusulhub.online/terms.html", permanent: false },
     ];
   },
   turbopack: {
