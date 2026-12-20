@@ -177,7 +177,7 @@ async function SummaryRegion({
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card
-          className="bg-linear-to-b from-lime-200 dark:from-lime-500 to-lime-300 text-black border-2 shadow-[0_10px_28px_rgba(132,204,22,0.3)]"
+          className="bg-linear-to-b from-amber-200 dark:from-amber-500 to-amber-300 text-black border-2 shadow-[0_10px_28px_rgba(242,194,48,0.3)]"
           style={{
             boxShadow: "inset 0 10px 20px lab(99 2.34 0.77 / 0.3)",
           }}
@@ -205,8 +205,8 @@ async function SummaryRegion({
         </Card>
 
         <Card className="relative">
-          <div className="absolute w-2/5 h-4/5 bg-lime-700/30 -top-20 -right-30 pointer pointer-events-none rounded-full blur-3xl"></div>
-          <div className="absolute w-2/5 h-4/5 bg-lime-700/30 -bottom-20 -left-30 pointer pointer-events-none rounded-full blur-3xl"></div>
+          <div className="absolute w-2/5 h-4/5 bg-amber-700/30 -top-20 -right-30 pointer pointer-events-none rounded-full blur-3xl"></div>
+          <div className="absolute w-2/5 h-4/5 bg-amber-700/30 -bottom-20 -left-30 pointer pointer-events-none rounded-full blur-3xl"></div>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <PaperPlaneTilt weight="fill" className="size-4 text-primary" />
@@ -243,8 +243,8 @@ async function SummaryRegion({
         </Card>
 
         <Card className="relative">
-          <div className="absolute w-2/5 h-4/5 bg-lime-700/30 top-20 -right-30 pointer pointer-events-none rounded-full blur-3xl"></div>
-          <div className="absolute w-2/5 h-4/5 bg-lime-700/30 bottom-20 -left-30 pointer pointer-events-none rounded-full blur-3xl"></div>
+          <div className="absolute w-2/5 h-4/5 bg-amber-700/30 top-20 -right-30 pointer pointer-events-none rounded-full blur-3xl"></div>
+          <div className="absolute w-2/5 h-4/5 bg-amber-700/30 bottom-20 -left-30 pointer pointer-events-none rounded-full blur-3xl"></div>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Megaphone weight="fill" className="size-4 text-primary" />
