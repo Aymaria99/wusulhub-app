@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { gooeyToast } from "goey-toast";
 import {
+  ArrowClockwise,
   ArrowRight,
   ArrowSquareOut,
   CaretRight,
@@ -249,6 +250,25 @@ export default function CampaignsList({
     },
   });
 
+  const checkNowMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/automations/check-now", { method: "POST" });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error ?? "Check failed");
+      return body as { matched: number; enqueued: number; campaigns: number };
+    },
+    onError: (error: Error) => {
+      gooeyToast.error(error.message);
+    },
+    onSuccess: (r) => {
+      gooeyToast.success(
+        r.enqueued > 0
+          ? `Found ${r.enqueued} new comment${r.enqueued === 1 ? "" : "s"}, replying now`
+          : "No new comments to reply to"
+      );
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: (id: string) =>
       fetch(`/api/automations?id=${id}`, { method: "DELETE" }).then((r) => {
@@ -460,6 +480,21 @@ export default function CampaignsList({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {canManage && automations.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => checkNowMutation.mutate()}
+                  disabled={checkNowMutation.isPending}
+                  title="Check recent comments now instead of waiting for the next scheduled check"
+                >
+                  <ArrowClockwise
+                    weight="bold"
+                    className={cn("size-4", checkNowMutation.isPending && "animate-spin")}
+                  />
+                  {checkNowMutation.isPending ? "Checking…" : "Check comments now"}
+                </Button>
+              )}
               {canManage && (
                 <Link
                   href="/campaigns/import"
