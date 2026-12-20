@@ -152,22 +152,22 @@ async function SettingsContent() {
             <Separator />
             <div className="flex flex-wrap gap-2">
               <a
-                href="/docs"
+                href="https://wusulhub.online/"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
                 )}
               >
-                View documentation
+                Visit WusulHub site
               </a>
               <a
-                href="https://github.com/Xeven777/openinstadm/issues"
+                href="mailto:support@wusulhub.online"
                 target="_blank"
                 rel="noreferrer"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
                 )}
               >
-                Report a bug
+                Contact support
               </a>
             </div>
           </CardContent>
