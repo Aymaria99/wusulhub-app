@@ -882,7 +882,7 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                   <Textarea
                     value={followPromptMessage}
                     onChange={(e) => setFollowPromptMessage(e.target.value)}
-                    placeholder="quick favor before i send your link. i don't make any money from this, it's free. if you want to support me, just don't unfollow after, and star the repo on github if it helps you. tap the button once you're following and i'll send it over"
+                    placeholder="Thanks for your comment! Tap the button below and I'll send your link right away."
                     rows={3}
                     maxLength={1000}
                   />

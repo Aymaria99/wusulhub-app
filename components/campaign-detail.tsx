@@ -241,7 +241,7 @@ export default function CampaignDetail({ campaign }: CampaignDetailProps) {
   return (
     <div className="space-y-5">
       {/* ── Hero header ─────────────────────────────────── */}
-      <section className="overflow-hidden rounded-2xl border border-border bg-linear-to-l from-card dark:to-lime-600/20 to-lime-300/20">
+      <section className="overflow-hidden rounded-2xl border border-border bg-linear-to-l from-card dark:to-amber-600/20 to-amber-300/20">
         <div className="px-5 pb-5 pt-4 sm:px-7">
           <Link
             href="/campaigns"
