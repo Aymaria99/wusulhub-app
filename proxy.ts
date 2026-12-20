@@ -14,7 +14,34 @@ const PROTECTED_PREFIXES = [
   "/settings",
 ];
 
+// Pages opened on the default Render host move to the custom domain, so people
+// and Meta reviewers only ever see one address. API routes are left alone on
+// purpose (the matcher below never includes them), so webhooks and tracked
+// links already sent keep working on the old host.
+function canonicalRedirect(request: NextRequest): NextResponse | null {
+  const base = process.env.NEXTAUTH_URL;
+  if (!base) return null;
+  let canonical: URL;
+  try {
+    canonical = new URL(base);
+  } catch {
+    return null;
+  }
+  const host = (request.headers.get("host") ?? request.nextUrl.host).toLowerCase();
+  if (!host.endsWith(".onrender.com") || host === canonical.host.toLowerCase()) {
+    return null;
+  }
+  const target = new URL(
+    `${request.nextUrl.pathname}${request.nextUrl.search}`,
+    canonical.origin
+  );
+  return NextResponse.redirect(target, 308);
+}
+
 export async function proxy(request: NextRequest) {
+  const moved = canonicalRedirect(request);
+  if (moved) return moved;
+
   const pathname = request.nextUrl.pathname;
   if (pathname === "/") {
     return NextResponse.redirect(new URL("/dashboard", request.url));
