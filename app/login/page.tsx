@@ -7,14 +7,12 @@ import { Separator } from "@/components/ui/separator";
 import Image from "next/image";
 import {
   ArrowRightIcon,
-  StarIcon,
   GithubLogoIcon,
   GoogleLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
-import { FlickeringGrid } from "@/components/ui/flickering-grid";
 
 export const metadata = {
-  title: "Sign in - OpenInstaDM",
+  title: "Sign in - WusulHub",
   description: "Sign in to manage Instagram comment-to-DM campaigns.",
 };
 
@@ -131,7 +129,7 @@ async function LoginContent({ searchParams }: { searchParams: LoginSearchParams 
               src="/logo3.svg"
               width={36}
               height={40}
-              alt="OpenInstaDM"
+              alt="WusulHub"
               unoptimized
               className="h-9 w-auto"
             />
@@ -272,11 +270,11 @@ async function LoginContent({ searchParams }: { searchParams: LoginSearchParams 
           {/* Footer */}
           <p className="mt-10 text-xs text-center text-muted-foreground">
             By continuing, you agree to our{" "}
-            <a href="/legal/terms" className="underline underline-offset-2">
+            <a href="https://wusulhub.online/terms.html" className="underline underline-offset-2">
               Terms
             </a>{" "}
             and{" "}
-            <a href="/legal/privacy" className="underline underline-offset-2">
+            <a href="https://wusulhub.online/privacy.html" className="underline underline-offset-2">
               Privacy Policy
             </a>
             .
@@ -284,49 +282,20 @@ async function LoginContent({ searchParams }: { searchParams: LoginSearchParams 
         </div>
       </div>
 
-      {/* Right panel — Testimonial / Brand */}
-      <div className="hidden lg:flex flex-1 items-center justify-center p-10 bg-lime-50 dark:bg-black/40 border-l-2 relative overflow-hidden">
-        <FlickeringGrid
-          className="absolute inset-0 z-0 mask-[radial-gradient(650px_circle_at_center,transparent,white)] pointer-events-none"
-          squareSize={2}
-          gridGap={6}
-          color="#83BE3C"
-          maxOpacity={0.6}
-          flickerChance={0.1}
-        />
-        <div className="w-full max-w-md">
-          {/* Stars */}
-          <div className="flex items-center gap-1 mb-6">
-            {[...Array(5)].map((_, i) => (
-              <StarIcon
-                key={i}
-                size={26}
-                weight="fill"
-                className="text-yellow-400 hover:scale-130 transition-all duration-300"
-              />
-            ))}
-          </div>
-
-          {/* Quote */}
-          <blockquote className="text-xl md:text-2xl font-medium leading-snug tracking-tight">
-            &ldquo;OpenInstaDM works so well that we were able to automate our
-            Comment-to-DM workflow in just a few hours! Bye bye expensive
-            manychat!&rdquo;
-          </blockquote>
-
-          {/* Author */}
-          <div className="mt-8 flex items-center gap-3">
-            <div className="size-10 rounded-full overflow-hidden bg-linear-to-tr from-yellow-400 to-rose-500"></div>
-            <div>
-              <p className="text-sm">Anish Biswas</p>
-              <p className="text-xs font-light">Founder @AuraDevs</p>
-            </div>
-          </div>
-
-          {/* Partner logos */}
-          <div className="mt-14 px-2 italic text-xl font-bold tracking-tighter shimmer">
-            Loved by 150+ creators and brands worldwide!
-          </div>
+      {/* Right panel: brand */}
+      <div className="hidden lg:flex flex-1 items-center justify-center p-10 bg-[#111] text-[#f6f3ea] relative overflow-hidden">
+        <div className="w-full max-w-md" dir="rtl">
+          <span className="inline-block rounded-lg bg-[#F2C230] px-3 py-1 text-sm font-semibold text-[#111]">
+            WusulHub
+          </span>
+          <h2 className="mt-6 text-4xl font-extrabold leading-[1.5]">
+            صمّم أتمتة تعليقاتك{" "}
+            <span className="text-[#F2C230]">بدقائق</span>
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-[#b4ad9c]">
+            لما أحد يعلق بكلمة تختارها، يوصله ردك والرابط في الخاص عبر
+            Instagram API الرسمي من Meta.
+          </p>
         </div>
       </div>
     </div>
