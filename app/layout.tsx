@@ -5,21 +5,19 @@ import GooeyToasterMount from "@/components/goey-toaster";
 import QueryProvider from "@/lib/query/provider";
 import { ThemeProvider } from "@/components/theme-provider";
 // import Script from "next/script";
-import Clarity from "@/components/Clarity";
 import { funnelSans } from "@/lib/fonts";
 
 export const metadata: Metadata = {
-  title: "OpenInstaDM - Open source Instagram comment-to-DM automation",
+  title: "WusulHub",
   description:
-    "A free, self-hosted ManyChat alternative. Send an Instagram DM automatically when someone comments a keyword on your post or reel, using the official Meta API.",
+    "WusulHub helps creators design Instagram comment automations: when someone comments a keyword, they get your reply and link in a DM, through the official Meta API.",
   keywords: [
     "instagram automation",
     "comment to DM",
     "instagram private replies",
     "social media marketing",
-    "manychat alternative",
   ],
-  metadataBase: new URL("https://openinstadm.vercel.app"),
+  metadataBase: new URL("https://app.wusulhub.online"),
 };
 
 export default function RootLayout({
@@ -30,11 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <meta
-          name="google-site-verification"
-          content="1ywEvz4B5lYEEfkF2hEWRlDFzCAVq-5_Qb37AgpM7Wg"
-        />
-        <meta name="apple-mobile-web-app-title" content="OpenInstaDM" />
+        <meta name="apple-mobile-web-app-title" content="WusulHub" />
         {/* {process.env.NODE_ENV === "development" && (
           <Script
             src="//unpkg.com/react-scan/dist/auto.global.js"
@@ -43,7 +37,6 @@ export default function RootLayout({
           />
         )} */}
       </head>
-      {process.env.NODE_ENV === "production" && <Clarity />}
       <body className={"min-h-full antialiased " + funnelSans.className}>
         <QueryProvider>
           <ThemeProvider
