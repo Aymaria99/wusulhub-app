@@ -49,7 +49,7 @@ function buildProviders(): NextAuthConfig["providers"] {
     providers.push(
       Resend({
         apiKey: process.env.RESEND_API_KEY!,
-        from: process.env.EMAIL_FROM ?? "OpenInstaDM <login@example.com>",
+        from: process.env.EMAIL_FROM ?? "WusulHub <login@example.com>",
         sendVerificationRequest,
       })
     );
