@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
 
   const base = getBaseUrl().replace(/\/$/, "");
   return NextResponse.json({
-    url: `${base}/data-deletion?code=${confirmationCode}`,
+    url: `${base}/deletion-status?code=${confirmationCode}`,
     confirmation_code: confirmationCode,
   });
 }
