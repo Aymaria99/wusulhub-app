@@ -62,10 +62,27 @@ function errMessage(error: unknown): string {
   return "Unknown error";
 }
 
-/** One reconciliation pass across every active campaign. */
-export async function reconcileComments(): Promise<void> {
+export interface SweepSummary {
+  campaigns: number;
+  matched: number;
+  alreadyReplied: number;
+  enqueued: number;
+  errors: number;
+}
+
+/**
+ * One reconciliation pass across every active campaign, or only one
+ * workspace's campaigns when `workspaceId` is given (the dashboard's
+ * "Check now" button).
+ */
+export async function reconcileComments(
+  options: { workspaceId?: string } = {}
+): Promise<SweepSummary> {
   const automations = await prisma.automation.findMany({
-    where: { isActive: true },
+    where: {
+      isActive: true,
+      ...(options.workspaceId ? { workspaceId: options.workspaceId } : {}),
+    },
     select: {
       id: true,
       name: true,
@@ -89,6 +106,13 @@ export async function reconcileComments(): Promise<void> {
 
   const sinceMs = Date.now() - LOOKBACK_HOURS * 60 * 60 * 1000;
   const tokenCache = new Map<string, string | null>();
+  const summary: SweepSummary = {
+    campaigns: automations.length,
+    matched: 0,
+    alreadyReplied: 0,
+    enqueued: 0,
+    errors: 0,
+  };
 
   for (const automation of automations) {
     const stat = await sweepCampaign(automation, sinceMs, tokenCache).catch(
@@ -101,8 +125,13 @@ export async function reconcileComments(): Promise<void> {
         errors: [errMessage(error)],
       })
     );
+    summary.matched += stat.matched;
+    summary.alreadyReplied += stat.alreadyReplied;
+    summary.enqueued += stat.enqueued;
+    summary.errors += stat.errors.length;
     await recordSweep(automation.workspaceId, stat);
   }
+  return summary;
 }
 
 async function sweepCampaign(
