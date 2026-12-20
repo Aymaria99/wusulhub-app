@@ -25,7 +25,7 @@ export async function sendVerificationRequest(params: {
     return;
   }
 
-  const from = provider.from ?? "OpenInstaDM <login@example.com>";
+  const from = provider.from ?? "WusulHub <login@example.com>";
 
   const html = buildHtml({ url, host });
   const text = buildText({ url, host });
@@ -78,7 +78,7 @@ function buildHtml(params: { url: string; host: string }) {
 <body style="margin:0;padding:0;background-color:#f8fafb;">
   <!-- Preheader (hidden preview text) -->
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;visibility:hidden;mso-hide:all;">
-    Your secure sign-in link for ${safeHost} — expires in 24 hours.
+    Your secure sign-in link for ${safeHost}. It expires in 24 hours.
   </div>
 
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f8fafb;">
@@ -101,7 +101,7 @@ function buildHtml(params: { url: string; host: string }) {
                     <span style="display:block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;letter-spacing:-0.04em;color:#ffffff;line-height:36px;">O</span>
                   </td>
                   <td style="padding-left:10px;vertical-align:middle;">
-                    <span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13.5px;font-weight:700;letter-spacing:-0.02em;color:#0f172a;">OpenInstaDM</span>
+                    <span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13.5px;font-weight:700;letter-spacing:-0.02em;color:#0f172a;">WusulHub</span>
                     <span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:500;letter-spacing:0.04em;color:#94a3b8;margin-left:8px;vertical-align:middle;">SIGN IN</span>
                   </td>
                 </tr>
@@ -178,7 +178,7 @@ function buildHtml(params: { url: string; host: string }) {
           <tr>
             <td style="padding:22px 8px 0;text-align:center;">
               <p style="margin:0 0 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;line-height:1.6;color:#94a3b8;">
-                Sent by <span style="color:#64748b;font-weight:600;">OpenInstaDM</span> — Instagram comment-to-DM automation
+                Sent by <span style="color:#64748b;font-weight:600;">WusulHub</span>, Instagram comment automation
               </p>
               <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;line-height:1.6;color:#cbd5e1;">
                 This is an automated message, please do not reply.
@@ -208,6 +208,6 @@ function buildText(params: { url: string; host: string }) {
     ``,
     `If you didn't request this email you can safely ignore it.`,
     ``,
-    `— OpenInstaDM`,
+    `WusulHub`,
   ].join("\n");
 }
