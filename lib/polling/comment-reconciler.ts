@@ -30,6 +30,7 @@ import { getDMQueue } from "@/lib/queue/client";
 import {
   getRecentMediaComments,
   getUserMedia,
+  peekMediaComments,
   MetaApiError,
   type InstagramComment,
 } from "@/lib/meta/client";
@@ -57,6 +58,7 @@ interface SweepStat {
   // matches it returned without an author (Instagram can omit `from`).
   seen: number;
   missingAuthor: number;
+  peek?: Awaited<ReturnType<typeof peekMediaComments>> & { mediaId: string };
   errors: string[];
 }
 
@@ -75,6 +77,7 @@ export interface SweepSummary {
   missingAuthor: number;
   errors: number;
   errorMessages: string[];
+  peeks: NonNullable<SweepStat["peek"]>[];
 }
 
 /**
@@ -122,6 +125,7 @@ export async function reconcileComments(
     missingAuthor: 0,
     errors: 0,
     errorMessages: [],
+    peeks: [],
   };
 
   for (const automation of automations) {
@@ -144,6 +148,7 @@ export async function reconcileComments(
     summary.missingAuthor += stat.missingAuthor;
     summary.errors += stat.errors.length;
     summary.errorMessages.push(...stat.errors.slice(0, 3));
+    if (stat.peek) summary.peeks.push(stat.peek);
     await recordSweep(automation.workspaceId, stat);
   }
   return summary;
@@ -213,6 +218,12 @@ async function sweepCampaign(
     }
   }
   if (mediaIds.length === 0) return stat;
+
+  try {
+    stat.peek = { mediaId: mediaIds[0], ...(await peekMediaComments(accessToken, mediaIds[0])) };
+  } catch (error) {
+    stat.errors.push(`Peek ${mediaIds[0]}: ${errMessage(error)}`);
+  }
 
   const queue = getDMQueue();
 
