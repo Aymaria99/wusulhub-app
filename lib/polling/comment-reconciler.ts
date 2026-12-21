@@ -53,6 +53,10 @@ interface SweepStat {
   matched: number;
   alreadyReplied: number;
   enqueued: number;
+  // Diagnostics: comments Instagram returned in the window, and keyword
+  // matches it returned without an author (Instagram can omit `from`).
+  seen: number;
+  missingAuthor: number;
   errors: string[];
 }
 
@@ -67,7 +71,10 @@ export interface SweepSummary {
   matched: number;
   alreadyReplied: number;
   enqueued: number;
+  seen: number;
+  missingAuthor: number;
   errors: number;
+  errorMessages: string[];
 }
 
 /**
@@ -111,7 +118,10 @@ export async function reconcileComments(
     matched: 0,
     alreadyReplied: 0,
     enqueued: 0,
+    seen: 0,
+    missingAuthor: 0,
     errors: 0,
+    errorMessages: [],
   };
 
   for (const automation of automations) {
@@ -122,13 +132,18 @@ export async function reconcileComments(
         matched: 0,
         alreadyReplied: 0,
         enqueued: 0,
+        seen: 0,
+        missingAuthor: 0,
         errors: [errMessage(error)],
       })
     );
     summary.matched += stat.matched;
     summary.alreadyReplied += stat.alreadyReplied;
     summary.enqueued += stat.enqueued;
+    summary.seen += stat.seen;
+    summary.missingAuthor += stat.missingAuthor;
     summary.errors += stat.errors.length;
+    summary.errorMessages.push(...stat.errors.slice(0, 3));
     await recordSweep(automation.workspaceId, stat);
   }
   return summary;
@@ -163,6 +178,8 @@ async function sweepCampaign(
     matched: 0,
     alreadyReplied: 0,
     enqueued: 0,
+    seen: 0,
+    missingAuthor: 0,
     errors: [],
   };
 
@@ -210,9 +227,20 @@ async function sweepCampaign(
 
     // Keep only comments that (a) aren't the account's own, (b) match the
     // keyword, and (c) have no reply from the account owner yet.
+    stat.seen += comments.length;
     const needsAction = comments.filter((c) => {
       const authorId = c.from?.id;
-      if (!authorId || authorId === account.instagramId) return false;
+      if (!authorId) {
+        if (
+          automation.matchAnyWord ||
+          matchKeywords(c.text ?? "", automation.keywords, automation.wholeWordMatch)
+            .matched
+        ) {
+          stat.missingAuthor += 1;
+        }
+        return false;
+      }
+      if (authorId === account.instagramId) return false;
 
       const matched = automation.matchAnyWord
         ? true
