@@ -474,6 +474,39 @@ export async function getMediaComments(
  * returned by the Graph API at all. Disable that filter on the account to widen
  * results.
  */
+/**
+ * Diagnostic peek at a media's newest comments, of any age: how many came
+ * back on the first page, the newest timestamp, and how many carried an
+ * author. Used by the dashboard's "Check now" summary to explain a miss.
+ */
+export async function peekMediaComments(
+  accessToken: string,
+  mediaId: string
+): Promise<{ count: number; newest: string | null; withAuthor: number; mediaCommentsCount: number | null }> {
+  const url = new URL(`${instagramGraphBase()}/${mediaId}/comments`);
+  url.searchParams.set("fields", "id,timestamp,from");
+  url.searchParams.set("limit", "25");
+  url.searchParams.set("access_token", accessToken);
+  const page = await handleResponse<{ data: InstagramComment[] }>(await fetch(url.toString()));
+  const data = page.data ?? [];
+  const newest = data
+    .map((c) => c.timestamp)
+    .filter(Boolean)
+    .sort()
+    .pop() ?? null;
+  let mediaCommentsCount: number | null = null;
+  try {
+    const m = new URL(`${instagramGraphBase()}/${mediaId}`);
+    m.searchParams.set("fields", "comments_count");
+    m.searchParams.set("access_token", accessToken);
+    const media = await handleResponse<{ comments_count?: number }>(await fetch(m.toString()));
+    mediaCommentsCount = media.comments_count ?? null;
+  } catch {
+    mediaCommentsCount = null;
+  }
+  return { count: data.length, newest, withAuthor: data.filter((c) => c.from?.id).length, mediaCommentsCount };
+}
+
 export async function getRecentMediaComments(
   accessToken: string,
   mediaId: string,
