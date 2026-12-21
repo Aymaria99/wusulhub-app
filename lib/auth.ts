@@ -3,14 +3,35 @@ import NextAuth, { type NextAuthConfig } from "next-auth";
 import GitHub from "next-auth/providers/github";
 import Google from "next-auth/providers/google";
 import Resend from "next-auth/providers/resend";
+import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/db/client";
 import { ensureWorkspaceForUser } from "@/lib/workspace";
 import { sendVerificationRequest } from "@/lib/server/magic-link-email";
+import { checkReviewerCredentials, getReviewerConfig } from "@/lib/reviewer-login";
+import { getRedisConnection } from "@/lib/queue/client";
 
 type AdapterPrismaClient = Parameters<typeof PrismaAdapter>[0];
 
 export const hasResend = !!process.env.RESEND_API_KEY;
+export const hasReviewerLogin = getReviewerConfig() !== null;
+
+const REVIEWER_MAX_ATTEMPTS = 10;
+const REVIEWER_WINDOW_SECONDS = 15 * 60;
+
+// Counts reviewer sign-in attempts so the password cannot be guessed by
+// brute force. If Redis is unreachable the attempt is still checked.
+async function reviewerAttemptAllowed(): Promise<boolean> {
+  try {
+    const redis = getRedisConnection();
+    const key = "auth:reviewer:attempts";
+    const count = await redis.incr(key);
+    if (count === 1) await redis.expire(key, REVIEWER_WINDOW_SECONDS);
+    return count <= REVIEWER_MAX_ATTEMPTS;
+  } catch {
+    return true;
+  }
+}
 const hasGoogle =
   !!process.env.GOOGLE_CLIENT_ID && !!process.env.GOOGLE_CLIENT_SECRET;
 const githubId = process.env.GITHUB_ID ?? process.env.GITHUB_CLIENT_ID;
@@ -51,6 +72,29 @@ function buildProviders(): NextAuthConfig["providers"] {
         apiKey: process.env.RESEND_API_KEY!,
         from: process.env.EMAIL_FROM ?? "WusulHub <login@example.com>",
         sendVerificationRequest,
+      })
+    );
+  }
+  if (hasReviewerLogin) {
+    providers.push(
+      Credentials({
+        id: "reviewer",
+        name: "Meta reviewer",
+        credentials: { email: {}, password: {} },
+        async authorize(credentials) {
+          if (!(await reviewerAttemptAllowed())) return null;
+          if (!checkReviewerCredentials(credentials?.email, credentials?.password)) {
+            return null;
+          }
+          const email = getReviewerConfig()!.email;
+          const user = await prisma.user.upsert({
+            where: { email },
+            update: {},
+            create: { email, name: "Meta Reviewer", emailVerified: new Date() },
+          });
+          await ensureWorkspaceForUser(user.id, user.email);
+          return { id: user.id, email: user.email, name: user.name };
+        },
       })
     );
   }
