@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { signIn } from "@/lib/auth";
+import { signIn, hasReviewerLogin } from "@/lib/auth";
 import { getCampaignTemplate } from "@/lib/templates/campaign-templates";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,6 +48,11 @@ function getErrorMessage(
         title: "Magic link failed",
         description:
           "Could not send the magic link. Check your email address or try OAuth instead.",
+      };
+    case "CredentialsSignin":
+      return {
+        title: "Reviewer sign-in failed",
+        description: "The reviewer email or password is not correct.",
       };
     case "AccessDenied":
       return {
@@ -99,12 +104,21 @@ async function LoginContent({ searchParams }: { searchParams: LoginSearchParams 
     (process.env.GITHUB_SECRET ?? process.env.GITHUB_CLIENT_SECRET)
   );
   const hasOAuth = hasGoogle || hasGitHub;
-  const hasAnyProvider = hasOAuth || hasResend;
+  const hasAnyProvider = hasOAuth || hasResend || hasReviewerLogin;
 
   async function sendMagicLink(formData: FormData) {
     "use server";
     await signIn("resend", {
       email: String(formData.get("email") ?? ""),
+      redirectTo: callbackUrl,
+    });
+  }
+
+  async function signInAsReviewer(formData: FormData) {
+    "use server";
+    await signIn("reviewer", {
+      email: String(formData.get("email") ?? ""),
+      password: String(formData.get("password") ?? ""),
       redirectTo: callbackUrl,
     });
   }
@@ -265,6 +279,35 @@ async function LoginContent({ searchParams }: { searchParams: LoginSearchParams 
                 </form>
               )}
             </div>
+          )}
+
+          {hasReviewerLogin && (
+            <details className="mt-8 rounded-lg border px-4 py-3 text-sm">
+              <summary className="cursor-pointer font-medium">
+                Meta App Review access
+              </summary>
+              <form action={signInAsReviewer} className="mt-3 space-y-3">
+                <Input
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="username"
+                  placeholder="Reviewer email"
+                  aria-label="Reviewer email"
+                />
+                <Input
+                  name="password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  placeholder="Password"
+                  aria-label="Reviewer password"
+                />
+                <Button type="submit" className="w-full" variant="outline">
+                  Sign in as reviewer
+                </Button>
+              </form>
+            </details>
           )}
 
           {/* Footer */}
